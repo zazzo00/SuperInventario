@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { Button } from '../components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
@@ -57,8 +57,13 @@ import {
   Euro,
   Package,
   Filter,
+  ScanBarcode,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { compressAndConvertToBase64 } from '../utils/imageCompression';
+import BarcodeScanner from '../components/BarcodeScanner';
+import InventoryPDFButton from '../components/InventoryPDF';
+import SearchBar from '../components/SearchBar';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -102,9 +107,13 @@ export default function InventoryDetail() {
   });
   const [itemSubmitting, setItemSubmitting] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
+  const [photoLoading, setPhotoLoading] = useState(false);
 
   // Item Detail Dialog
   const [viewItem, setViewItem] = useState(null);
+
+  // Barcode Scanner
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -188,12 +197,12 @@ export default function InventoryDetail() {
   };
 
   // Item handlers
-  const openNewItemDialog = () => {
+  const openNewItemDialog = (barcode = null) => {
     setEditingItem(null);
     setItemForm({
-      name: '',
+      name: barcode ? `Prodotto ${barcode}` : '',
       category_id: categories.length > 0 ? categories[0].id : '',
-      description: '',
+      description: barcode ? `Barcode: ${barcode}` : '',
       quantity: 1,
       price: 0,
       notes: '',
@@ -216,14 +225,19 @@ export default function InventoryDetail() {
     setItemDialogOpen(true);
   };
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setItemForm({ ...itemForm, photo: reader.result });
-      };
-      reader.readAsDataURL(file);
+      setPhotoLoading(true);
+      try {
+        const compressedBase64 = await compressAndConvertToBase64(file);
+        setItemForm({ ...itemForm, photo: compressedBase64 });
+        toast.success('Immagine compressa e caricata!');
+      } catch (error) {
+        toast.error('Errore nel caricamento dell\'immagine');
+      } finally {
+        setPhotoLoading(false);
+      }
     }
   };
 
@@ -275,6 +289,15 @@ export default function InventoryDetail() {
     }
   };
 
+  const handleBarcodeScan = (barcode) => {
+    toast.success(`Barcode scansionato: ${barcode}`);
+    openNewItemDialog(barcode);
+  };
+
+  const handleSearchItemClick = (item) => {
+    setViewItem(item);
+  };
+
   const filteredItems = selectedCategory === 'all'
     ? items
     : items.filter(item => item.category_id === selectedCategory);
@@ -303,13 +326,34 @@ export default function InventoryDetail() {
               </p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={toggleTheme} data-testid="theme-toggle">
-            {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </Button>
+          <div className="flex items-center gap-2">
+            {inventory && categories.length > 0 && (
+              <InventoryPDFButton 
+                inventory={inventory} 
+                categories={categories} 
+                items={items} 
+              />
+            )}
+            <Button variant="ghost" size="icon" onClick={toggleTheme} data-testid="theme-toggle">
+              {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </Button>
+          </div>
         </div>
       </header>
 
       <main className="container mx-auto px-4 py-6">
+        {/* Search Bar */}
+        {items.length > 0 && (
+          <div className="mb-6">
+            <SearchBar 
+              items={items} 
+              categories={categories} 
+              onItemClick={handleSearchItemClick}
+              placeholder="Cerca oggetti per nome, descrizione o note..."
+            />
+          </div>
+        )}
+
         {/* Stats Row */}
         <div className="grid grid-cols-3 gap-4 mb-6">
           <Card className="border-border/40">
@@ -418,6 +462,19 @@ export default function InventoryDetail() {
             <h2 className="text-lg font-semibold">
               Oggetti {selectedCategory !== 'all' && `(${filteredItems.length})`}
             </h2>
+            {categories.length > 0 && (
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setScannerOpen(true)}
+                  data-testid="barcode-scan-btn"
+                >
+                  <ScanBarcode className="mr-1 h-4 w-4" />
+                  Scansiona
+                </Button>
+              </div>
+            )}
           </div>
 
           {filteredItems.length === 0 ? (
@@ -433,10 +490,16 @@ export default function InventoryDetail() {
                     : 'Aggiungi il primo oggetto a questo inventario'}
                 </p>
                 {categories.length > 0 && (
-                  <Button onClick={openNewItemDialog} data-testid="add-first-item-btn">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Aggiungi Oggetto
-                  </Button>
+                  <div className="flex gap-2 justify-center">
+                    <Button onClick={() => openNewItemDialog()} data-testid="add-first-item-btn">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Aggiungi Oggetto
+                    </Button>
+                    <Button variant="outline" onClick={() => setScannerOpen(true)} data-testid="scan-first-item-btn">
+                      <ScanBarcode className="mr-2 h-4 w-4" />
+                      Scansiona Barcode
+                    </Button>
+                  </div>
                 )}
               </CardContent>
             </Card>
@@ -493,7 +556,7 @@ export default function InventoryDetail() {
       {categories.length > 0 && (
         <Button
           className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-xl shadow-primary/30 md:hidden"
-          onClick={openNewItemDialog}
+          onClick={() => openNewItemDialog()}
           data-testid="fab-add-item"
         >
           <Plus className="h-6 w-6" />
@@ -504,7 +567,7 @@ export default function InventoryDetail() {
       {categories.length > 0 && (
         <div className="hidden md:block fixed bottom-8 right-8">
           <Button
-            onClick={openNewItemDialog}
+            onClick={() => openNewItemDialog()}
             className="shadow-xl shadow-primary/30"
             data-testid="desktop-add-item-btn"
           >
@@ -513,6 +576,13 @@ export default function InventoryDetail() {
           </Button>
         </div>
       )}
+
+      {/* Barcode Scanner */}
+      <BarcodeScanner
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScan={handleBarcodeScan}
+      />
 
       {/* Category Dialog */}
       <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
@@ -607,6 +677,7 @@ export default function InventoryDetail() {
                   type="button"
                   variant="outline"
                   onClick={() => cameraInputRef.current?.click()}
+                  disabled={photoLoading}
                   data-testid="camera-btn"
                 >
                   <Camera className="mr-2 h-4 w-4" />
@@ -616,9 +687,14 @@ export default function InventoryDetail() {
                   type="button"
                   variant="outline"
                   onClick={() => fileInputRef.current?.click()}
+                  disabled={photoLoading}
                   data-testid="upload-btn"
                 >
-                  <Upload className="mr-2 h-4 w-4" />
+                  {photoLoading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Upload className="mr-2 h-4 w-4" />
+                  )}
                   Carica
                 </Button>
               </div>
@@ -640,6 +716,9 @@ export default function InventoryDetail() {
                     <X className="h-3 w-3" />
                   </Button>
                 </div>
+              )}
+              {photoLoading && (
+                <p className="text-xs text-muted-foreground">Compressione immagine in corso...</p>
               )}
             </div>
 
