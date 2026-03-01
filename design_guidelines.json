@@ -1,0 +1,191 @@
+{
+  "design_system": {
+    "name": "The Digital Curator",
+    "version": "1.0",
+    "concept": "A dual-personality inventory system. Light mode feels like a boutique organizer store (Clean, Airy, Tactile). Dark mode feels like a high-end secure vault (Sleek, Neon accents, Deep Zinc).",
+    "theme_strategy": {
+      "mode": "toggle",
+      "default": "system",
+      "implementation": "Use Tailwind's 'class' strategy for dark mode. All colors must be defined with semantic names (e.g., 'bg-surface-primary') that map to different values in light/dark."
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Manrope, sans-serif",
+        "body": "Inter, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl md:text-5xl font-extrabold tracking-tight",
+        "h2": "text-3xl font-bold tracking-tight",
+        "h3": "text-2xl font-semibold tracking-tight",
+        "body": "text-base leading-relaxed text-muted-foreground",
+        "caption": "text-xs font-medium uppercase tracking-widest text-muted-foreground/80"
+      },
+      "usage": {
+        "headings": "Use 'Manrope' for all H1-H3. It has a technical but friendly 'app' feel.",
+        "numbers": "Use 'Manrope' or 'JetBrains Mono' for pricing and stock counts to ensure tabular alignment.",
+        "body": "Use 'Inter' for descriptions and long text."
+      }
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "name": "Electric Indigo",
+          "light": "#4F46E5",
+          "dark": "#6366F1",
+          "usage": "Primary buttons, active states, key highlights."
+        },
+        "background": {
+          "light": "#FFFFFF",
+          "dark": "#09090B",
+          "usage": "Main app background."
+        },
+        "surface": {
+          "light": "#F4F4F5",
+          "dark": "#18181B",
+          "usage": "Cards, sidebars, inputs."
+        },
+        "surface_highlight": {
+          "light": "#E4E4E7",
+          "dark": "#27272A",
+          "usage": "Hover states, borders."
+        },
+        "text": {
+          "primary": {
+            "light": "#18181B",
+            "dark": "#FAFAFA"
+          },
+          "secondary": {
+            "light": "#71717A",
+            "dark": "#A1A1AA"
+          }
+        },
+        "success": {
+          "light": "#10B981",
+          "dark": "#34D399"
+        },
+        "warning": {
+          "light": "#F59E0B",
+          "dark": "#FBBF24"
+        },
+        "error": {
+          "light": "#EF4444",
+          "dark": "#F87171"
+        }
+      },
+      "gradients": {
+        "hero_light": "bg-gradient-to-br from-indigo-50 to-white",
+        "hero_dark": "bg-gradient-to-br from-zinc-900 to-black"
+      }
+    },
+    "layout": {
+      "grid_system": {
+        "mobile": "grid-cols-1 gap-4 p-4",
+        "tablet": "grid-cols-2 gap-6 p-6",
+        "desktop": "grid-cols-12 gap-8 p-8"
+      },
+      "spacing": {
+        "section_gap": "gap-12",
+        "component_gap": "gap-6",
+        "internal_padding": "p-6"
+      },
+      "containers": {
+        "max_width": "max-w-7xl mx-auto",
+        "card": "rounded-xl border border-border/50 bg-card text-card-foreground shadow-sm hover:shadow-md transition-all duration-300"
+      }
+    },
+    "components": {
+      "buttons": {
+        "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 rounded-lg h-10 px-4 py-2 text-sm font-medium transition-transform active:scale-95",
+        "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-lg h-10 px-4 py-2 text-sm font-medium",
+        "ghost": "hover:bg-accent hover:text-accent-foreground rounded-lg h-10 px-4 py-2 text-sm font-medium",
+        "icon": "h-10 w-10 rounded-full p-0 flex items-center justify-center"
+      },
+      "cards": {
+        "inventory_item": {
+          "style": "group relative overflow-hidden rounded-xl border border-border/40 bg-card transition-all hover:border-primary/50",
+          "image_container": "aspect-square w-full overflow-hidden bg-muted relative",
+          "image": "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105",
+          "content": "p-4 space-y-2",
+          "badges": "absolute top-2 right-2 flex gap-1"
+        },
+        "stat_card": {
+          "style": "rounded-xl border border-border/40 bg-card p-6 shadow-sm",
+          "value": "text-2xl font-bold tracking-tight text-foreground",
+          "label": "text-sm font-medium text-muted-foreground"
+        }
+      },
+      "inputs": {
+        "style": "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      },
+      "navigation": {
+        "sidebar": "hidden md:flex flex-col w-64 border-r border-border/40 bg-card/50 backdrop-blur-xl h-screen sticky top-0",
+        "mobile_nav": "md:hidden fixed bottom-0 left-0 right-0 h-16 bg-background/80 backdrop-blur-lg border-t border-border flex justify-around items-center z-50"
+      }
+    },
+    "motion": {
+      "transitions": "transition-all duration-200 ease-in-out",
+      "hover_effects": "hover:translate-y-[-2px] hover:shadow-lg",
+      "page_transition": {
+        "initial": { "opacity": 0, "y": 20 },
+        "animate": { "opacity": 1, "y": 0 },
+        "exit": { "opacity": 0, "y": -20 }
+      }
+    },
+    "accessibility": {
+      "contrast": "Ensure text contrast ratio is at least 4.5:1 for normal text.",
+      "focus_states": "All interactive elements must have a visible focus ring.",
+      "aria_labels": "All icon-only buttons must have aria-label."
+    }
+  },
+  "assets": {
+    "images": {
+      "inventory_examples": [
+        {
+          "category": "Tech/Gadgets",
+          "url": "https://images.unsplash.com/photo-1746459001269-1dc33c7c5223?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwyfHxtaW5pbWFsaXN0JTIwdGVjaCUyMGdhZGdldHMlMjBvbiUyMGRlc2t8ZW58MHx8fHwxNzcyMzgyMjE5fDA&ixlib=rb-4.1.0&q=85",
+          "description": "Minimalist desk setup with camera and gadgets"
+        },
+        {
+          "category": "Home/Decor",
+          "url": "https://images.unsplash.com/photo-1749703973804-f1cadd32f8d4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxtaW5pbWFsaXN0JTIwb3JnYW5pemVkJTIwc2hlbGYlMjBvYmplY3RzfGVufDB8fHx8MTc3MjM4MjIxMHww&ixlib=rb-4.1.0&q=85",
+          "description": "Clean living room shelf with decor"
+        },
+        {
+          "category": "Empty State",
+          "url": "https://images.unsplash.com/photo-1573376670329-0261ea9fde97?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwyfHxvcGVuJTIwY2FyZGJvYXJkJTIwYm94JTIwZW1wdHklMjBtaW5pbWFsfGVufDB8fHx8MTc3MjM4MjIyMHww&ixlib=rb-4.1.0&q=85",
+          "description": "Simple open cardboard box"
+        }
+      ],
+      "icons": {
+        "library": "lucide-react",
+        "usage": "Use stroke-width={1.5} for a refined, elegant look."
+      }
+    }
+  },
+  "instructions_to_main_agent": {
+    "framework": "React + Tailwind + Shadcn UI",
+    "theming": "Implement dark mode using the 'next-themes' or a simple context provider that toggles the 'dark' class on the HTML element.",
+    "layout_rules": [
+      "Use 'container mx-auto' with 'px-4' for main content wrappers.",
+      "For the Inventory Grid, use a responsive grid: 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'.",
+      "Ensure the 'Add Item' button is always accessible (Floating Action Button on mobile, Header Button on desktop)."
+    ],
+    "component_overrides": {
+      "card": "Remove default shadow, use border instead. Add hover effect.",
+      "button": "Ensure rounded-lg (not full pill unless specified) for standard buttons."
+    },
+    "pages": {
+      "dashboard": "Should show a summary (Total Items, Total Value) and a list of 'Recent Items'.",
+      "inventory_list": "Needs robust filtering (Category, Price Range) and Sorting.",
+      "item_detail": "Hero image at top (mobile) or left (desktop). Large pricing text. Clear 'Edit' and 'Delete' actions."
+    }
+  },
+  "universal_guidelines": [
+    "Do not use gradients for text.",
+    "Avoid pure black (#000000) backgrounds; use #09090B or similar.",
+    "Use 'tracking-tight' for all headings to give a modern feel.",
+    "Ensure all images have 'object-cover' to prevent distortion.",
+    "Add 'data-testid' to all interactive elements for testing."
+  ]
+}
