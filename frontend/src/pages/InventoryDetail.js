@@ -60,6 +60,7 @@ import {
   ScanBarcode,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/utils';
 import { compressAndConvertToBase64 } from '../utils/imageCompression';
 import BarcodeScanner from '../components/BarcodeScanner';
 import InventoryPDFButton from '../components/InventoryPDF';
@@ -172,7 +173,7 @@ export default function InventoryDetail() {
       setCategoryDialogOpen(false);
       fetchData();
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Errore');
+      toast.error(apiErrorMessage(error, 'Errore'));
     } finally {
       setCategorySubmitting(false);
     }
@@ -267,7 +268,7 @@ export default function InventoryDetail() {
       setItemDialogOpen(false);
       fetchData();
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Errore');
+      toast.error(apiErrorMessage(error, 'Errore'));
     } finally {
       setItemSubmitting(false);
     }
