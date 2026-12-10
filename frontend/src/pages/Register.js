@@ -8,6 +8,7 @@ import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Package, Mail, Lock, User, Sun, Moon, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/utils';
 
 export default function Register() {
   const [name, setName] = useState('');
@@ -38,7 +39,7 @@ export default function Register() {
       toast.success('Account creato con successo!');
       navigate('/');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Errore durante la registrazione');
+      toast.error(apiErrorMessage(error, 'Errore durante la registrazione'));
     } finally {
       setLoading(false);
     }

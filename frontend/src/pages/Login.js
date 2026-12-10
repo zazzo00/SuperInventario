@@ -8,6 +8,7 @@ import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Package, Mail, Lock, Sun, Moon, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/utils';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -25,7 +26,7 @@ export default function Login() {
       toast.success('Accesso effettuato con successo!');
       navigate('/');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Credenziali non valide');
+      toast.error(apiErrorMessage(error, 'Credenziali non valide'));
     } finally {
       setLoading(false);
     }

@@ -49,6 +49,7 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/utils';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -107,7 +108,7 @@ export default function Dashboard() {
       setFormData({ name: '', description: '', icon: 'Package' });
       fetchData();
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Errore');
+      toast.error(apiErrorMessage(error, 'Errore'));
     } finally {
       setSubmitting(false);
     }
